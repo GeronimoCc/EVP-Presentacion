@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EVALUACIÓN DE PROYECTOS · Otto Krause</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Poppins', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            cyber: {
+              black: '#020617',
+              navy: '#050a14',
+              cyan: '#00f3ff',
+              neon: '#39ff14',
+              pink: '#ff00ff',
+              text: '#e2e8f0',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style type="text/css">
+    body {
+      background-color: #020617; /* Matches cyber-black */
+      background-image: 
+        radial-gradient(circle at 50% 50%, rgba(0, 243, 255, 0.05) 0%, transparent 100%),
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+        linear-gradient(90deg, rgba(255, 0, 0, 0.05), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.05));
+      background-size: 100% 100%, 100% 4px, 3px 100%;
+    }
+
+    .hud-corner {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+    }
+    
+    .hud-card {
+      position: relative;
+      border: 1px solid rgba(0, 243, 255, 0.2);
+      background-color: rgba(5, 10, 20, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%);
+    }
+
+    .btn-cyber {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 1px solid #00f3ff;
+      color: #00f3ff;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      transition: all 0.3s ease;
+      clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%);
+    }
+    
+    .btn-cyber:hover {
+      background-color: #00f3ff;
+      color: #020617;
+      box-shadow: 0 0 25px rgba(0, 243, 255, 0.6);
+    }
+
+    .glitch-text {
+      position: relative;
+      display: inline-block;
+      text-shadow: 0.05em 0 0 rgba(255, 0, 255, 0.75),
+                   -0.025em -0.05em 0 rgba(0, 255, 255, 0.75),
+                   0.025em 0.05em 0 rgba(255, 255, 0, 0.75);
+      animation: glitch 500ms infinite;
+    }
+
+    @keyframes glitch {
+      0% { text-shadow: 0.05em 0 0 rgba(255, 0, 255, 0.75); }
+      15% { text-shadow: -0.05em -0.025em 0 rgba(0, 255, 255, 0.75); }
+      50% { text-shadow: 0.025em 0.05em 0 rgba(255, 255, 0, 0.75); }
+      100% { text-shadow: 0.05em 0 0 rgba(255, 0, 255, 0.75); }
+    }
+
+    .scanline {
+      width: 100%;
+      height: 100px;
+      z-index: 10;
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0) 0%, rgba(0, 243, 255, 0.1) 50%, rgba(0, 0, 0, 0) 100%);
+      opacity: 0.15;
+      position: fixed;
+      bottom: 100%;
+      left: 0;
+      pointer-events: none;
+      animation: scanline 8s linear infinite;
+    }
+
+    @keyframes scanline {
+      0% { bottom: 100%; }
+      100% { bottom: -100px; }
+    }
+    
+    .gradient-blur-1 {
+      position: absolute;
+      top: 25%;
+      left: 20%;
+      width: 400px;
+      height: 400px;
+      background: rgba(0, 243, 255, 0.04);
+      border-radius: 50%;
+      filter: blur(100px);
+      pointer-events: none;
+    }
+
+    .gradient-blur-2 {
+      position: absolute;
+      bottom: 25%;
+      right: 20%;
+      width: 450px;
+      height: 450px;
+      background: rgba(255, 0, 255, 0.04);
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="text-cyber-text font-sans antialiased selection:bg-cyber-cyan selection:text-black">
+  <div class="scanline"></div>
+
+  <!-- FIXED HUD NAVBAR -->
+  <nav class="fixed top-0 w-full z-50 bg-[#050a14]/90 backdrop-blur-xl border-b border-cyber-cyan/20 px-6 py-4">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+      <div class="flex items-center gap-6">
+        <div class="hidden md:flex flex-col">
+          <span class="text-[10px] text-cyber-cyan font-mono leading-none mb-1 uppercase tracking-widest">Protocol v7.0</span>
+          <div class="flex gap-1">
+            <span class="w-1.5 h-1.5 bg-cyber-cyan animate-pulse"></span>
+            <span class="w-1.5 h-1.5 bg-cyber-cyan animate-pulse delay-100"></span>
+            <span class="w-1.5 h-1.5 bg-cyber-cyan animate-pulse delay-200"></span>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-sm md:text-base font-black tracking-tighter text-white">E.E.S.T N°1 <span class="text-cyber-cyan">OTTO KRAUSE</span></h1>
+          <p class="text-[9px] font-mono text-white/40 uppercase">Evaluación de Proyectos · 7° Año</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-8">
+        <div class="hidden lg:block text-right">
+          <p class="text-[9px] text-cyber-cyan font-mono uppercase opacity-50">Local_Time.sys</p>
+          <p id="system-clock" class="text-sm font-bold font-mono tracking-tighter">00:00:00</p>
+        </div>
+        <div class="px-3 py-1 border border-cyber-neon/30 bg-cyber-neon/5 text-cyber-neon text-[10px] font-bold uppercase tracking-widest rounded-sm">
+          Status: Active
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="pt-24 pb-20">
+    
+    <!-- HERO SECTION -->
+    <section class="min-h-[85vh] flex items-center justify-center relative overflow-hidden px-6">
+       <div class="gradient-blur-1"></div>
+       <div class="gradient-blur-2"></div>
+
+       <div class="max-w-5xl w-full relative z-10 text-center py-12">
+          <div>
+            <span class="inline-block px-4 py-1 border border-cyber-cyan/30 text-cyber-cyan font-mono text-[10px] uppercase tracking-[0.4em] mb-6 bg-cyber-cyan/5">
+              Formación Técnica Específica
+            </span>
+            <h1 class="text-5xl md:text-8xl font-black mb-6 leading-[0.9] tracking-tighter text-white">
+              EVALUACIÓN DE <br/>
+              <span class="text-cyber-cyan glitch-text">PROYECTOS</span>
+            </h1>
+            <p class="text-lg md:text-2xl font-light text-white/60 italic max-w-3xl mx-auto mb-12">
+              "No es una materia más. Es la que integra todo lo que aprendieron en 6 años."
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-4">
+               <div class="hud-card group p-6 w-full md:w-auto md:min-w-[300px]">
+                  <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-cyan"></div>
+                  <div class="hud-corner top-0 right-0 border-t-2 border-r-2 border-cyber-cyan/30"></div>
+                  <div class="hud-corner bottom-0 left-0 border-b-2 border-l-2 border-cyber-cyan/30"></div>
+                  <div class="hud-corner bottom-0 right-0 border-b-2 border-r-2 border-cyber-cyan/30"></div>
+                  <div class="text-left">
+                    <p class="text-[10px] font-mono text-cyber-cyan uppercase mb-1">Catedrático Encargado</p>
+                    <h3 class="text-xl font-bold text-white">Prof. Gerónimo C.</h3>
+                    <p class="text-xs text-white/50 uppercase">Analista Programador en <br/> Desarrollo de Aplicaciones</p>
+                  </div>
+               </div>
+               
+               <div class="flex flex-wrap justify-center gap-4">
+                  <div class="px-8 py-4 border border-white/10 bg-[#050a14] flex flex-col justify-center min-w-[100px]">
+                     <span class="text-3xl font-black text-cyber-cyan">72</span>
+                     <span class="text-[9px] font-mono uppercase opacity-40">Horas Totales</span>
+                  </div>
+                  <div class="px-8 py-4 border border-white/10 bg-[#050a14] flex flex-col justify-center min-w-[100px]">
+                     <span class="text-3xl font-black text-cyber-neon">02</span>
+                     <span class="text-[9px] font-mono uppercase opacity-40">Módulos/Sem</span>
+                  </div>
+                  <div class="px-8 py-4 border border-cyber-cyan/20 bg-cyber-cyan/5 flex flex-col justify-center min-w-[100px]">
+                     <span class="text-3xl font-black text-white">2026</span>
+                     <span class="text-[9px] font-mono uppercase text-cyber-cyan">Ciclo Lectivo</span>
+                  </div>
+               </div>
+            </div>
+          </div>
+       </div>
+    </section>
+
+    <!-- MISSION SCOPE: WHAT IS/IS NOT -->
+    <section class="py-24 bg-[#050a14]/30 relative border-y border-white/5">
+      <div class="max-w-7xl mx-auto px-6">
+        
+        <!-- SECTION HEADER -->
+        <div class="mb-16">
+          <div class="flex items-center gap-4 mb-2">
+            <i data-lucide="target" class="text-cyber-cyan" style="width: 24px; height: 24px;"></i>
+            <h2 class="text-2xl md:text-3xl font-black text-cyber-cyan uppercase tracking-tighter">¿De qué trata esta materia?</h2>
+          </div>
+          <div class="h-1 w-24 bg-cyber-cyan mb-4"></div>
+          <p class="text-white/50 font-mono text-xs uppercase tracking-widest">Mission scope and objectives / Parameters.log</p>
+        </div>
+
+        <div class="mb-12 hud-card p-8 border-cyber-neon/40 bg-cyber-neon/5">
+           <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-neon"></div>
+           <p class="text-lg md:text-xl font-bold text-center text-white">
+             "Esta materia les da una metodología para tomar decisiones técnicas objetivas. <br/>
+             <span class="text-cyber-neon uppercase italic underline decoration-cyber-neon/50">No para opinar — para EVALUAR.</span>"
+           </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+          <!-- Lo que NO es -->
+          <div class="hud-card p-6 border-red-500/30 bg-red-500/5">
+            <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-red-500"></div>
+            <div class="flex items-center gap-3 mb-6 text-red-500">
+              <i data-lucide="x-circle" style="width: 20px; height: 20px;"></i>
+              <h4 class="font-bold uppercase tracking-widest text-sm">Lo que NO es</h4>
+            </div>
+            <ul class="space-y-4">
+              <li class="flex gap-3 text-sm text-white/70">
+                <i data-lucide="trending-down" class="mt-0.5 flex-shrink-0 text-red-500/60" style="width: 14px; height: 14px;"></i>
+                <span>Una materia teórica sin aplicación real</span>
+              </li>
+              <li class="flex gap-3 text-sm text-white/70">
+                <i data-lucide="trending-down" class="mt-0.5 flex-shrink-0 text-red-500/60" style="width: 14px; height: 14px;"></i>
+                <span>Programación o desarrollo de software</span>
+              </li>
+              <li class="flex gap-3 text-sm text-white/70">
+                <i data-lucide="trending-down" class="mt-0.5 flex-shrink-0 text-red-500/60" style="width: 14px; height: 14px;"></i>
+                <span>Un repaso de contenidos anteriores</span>
+              </li>
+              <li class="flex gap-3 text-sm text-white/70">
+                <i data-lucide="trending-down" class="mt-0.5 flex-shrink-0 text-red-500/60" style="width: 14px; height: 14px;"></i>
+                <span>Memorizar conceptos sin usarlos</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Lo que SI es -->
+          <div class="hud-card p-6 border-cyber-neon/30 bg-cyber-neon/5">
+            <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-neon"></div>
+            <div class="flex items-center gap-3 mb-6 text-cyber-neon">
+              <i data-lucide="check-circle-2" style="width: 20px; height: 20px;"></i>
+              <h4 class="font-bold uppercase tracking-widest text-sm">Lo que SÍ es</h4>
+            </div>
+            <ul class="space-y-4">
+              <li class="flex gap-3 text-sm text-white/70">
+                <i data-lucide="zap" class="mt-0.5 flex-shrink-0 text-cyber-neon/60" style="width: 14px; height: 14px;"></i>
+                <span>Una caja de herramientas metodológicas</span>
+              </li>
+              <li class="flex gap-3 text-sm text-white/70">
+                <i data-lucide="zap" class="mt-0.5 flex-shrink-0 text-cyber-neon/60" style="width: 14px; height: 14px;"></i>
+                <span>La integración de hardware, software, redes y seguridad</span>
+              </li>
+              <li class="flex gap-3 text-sm text-white/70">
+                <i data-lucide="zap" class="mt-0.5 flex-shrink-0 text-cyber-neon/60" style="width: 14px; height: 14px;"></i>
+                <span>Un proceso sistemático de toma de decisiones</span>
+              </li>
+              <li class="flex gap-3 text-sm text-white/70">
+                <i data-lucide="zap" class="mt-0.5 flex-shrink-0 text-cyber-neon/60" style="width: 14px; height: 14px;"></i>
+                <span>La materia más cercana al trabajo profesional real</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Para qué sirve -->
+          <div class="hud-card p-6 border-cyber-cyan/30 bg-cyber-cyan/5">
+            <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-cyan"></div>
+            <div class="flex items-center gap-3 mb-6 text-cyber-cyan">
+              <i data-lucide="lightbulb" style="width: 20px; height: 20px;"></i>
+              <h4 class="font-bold uppercase tracking-widest text-sm">Para qué sirve</h4>
+            </div>
+            <ul class="space-y-4">
+              <li class="flex gap-3 text-sm text-white/70">
+                <i data-lucide="chevron-right" class="mt-0.5 flex-shrink-0 text-cyber-cyan/60" style="width: 14px; height: 14px;"></i>
+                <span>Asesorar clientes con criterio técnico respaldado</span>
+              </li>
+              <li class="flex gap-3 text-sm text-white/70">
+                <i data-lucide="chevron-right" class="mt-0.5 flex-shrink-0 text-cyber-cyan/60" style="width: 14px; height: 14px;"></i>
+                <span>Justificar cada recomendación con datos</span>
+              </li>
+              <li class="flex gap-3 text-sm text-white/70">
+                <i data-lucide="chevron-right" class="mt-0.5 flex-shrink-0 text-cyber-cyan/60" style="width: 14px; height: 14px;"></i>
+                <span>Ser el técnico que la empresa entiende y confía</span>
+              </li>
+              <li class="flex gap-3 text-sm text-white/70">
+                <i data-lucide="chevron-right" class="mt-0.5 flex-shrink-0 text-cyber-cyan/60" style="width: 14px; height: 14px;"></i>
+                <span>Distinguirte de quien solo opina y no mide</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTEXT & GAP SECTION -->
+    <section class="py-24 px-6">
+      <div class="max-w-7xl mx-auto">
+        <!-- SECTION HEADER -->
+        <div class="mb-16">
+          <div class="flex items-center gap-4 mb-2">
+            <i data-lucide="globe" class="text-cyber-pink" style="width: 24px; height: 24px;"></i>
+            <h2 class="text-2xl md:text-3xl font-black text-cyber-pink uppercase tracking-tighter">Contexto y Brecha Tecnológica</h2>
+          </div>
+          <div class="h-1 w-24 bg-cyber-pink mb-4"></div>
+          <p class="text-white/50 font-mono text-xs uppercase tracking-widest">Market reality scan / District-15 Analysis</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 mb-8">
+          <div class="hud-card p-6 border-cyber-pink/20 bg-cyber-pink/[0.02]">
+             <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-pink"></div>
+             <h4 class="text-xl font-bold text-cyber-pink mb-4 flex items-center gap-2 font-mono">
+                <i data-lucide="server" style="width: 18px; height: 18px;"></i> LAS GRANDES ORGANIZACIONES
+             </h4>
+             <p class="text-white/70 leading-relaxed text-sm md:text-base">
+               Las empresas líderes del distrito contratan servicios de soporte y seguridad <span class="text-cyber-pink font-bold">EXTERNOS</span> a la región. Pagan por esos servicios porque no tienen quién los brinde localmente. <span class="italic">El dinero se va afuera.</span>
+             </p>
+          </div>
+
+          <div class="hud-card p-6 border-cyber-cyan/20 bg-cyber-cyan/[0.02]">
+             <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-cyan"></div>
+             <h4 class="text-xl font-bold text-cyber-cyan mb-4 flex items-center gap-2 font-mono">
+                <i data-lucide="monitor" style="width: 18px; height: 18px;"></i> LAS PYMES LOCALES
+             </h4>
+             <p class="text-white/70 leading-relaxed text-sm md:text-base">
+               Las pequeñas y medianas empresas locales no tienen acceso a innovación ni protección de activos digitales. No por falta de necesidad, sino por <span class="text-cyber-cyan font-bold underline decoration-cyber-cyan/30">falta de presupuesto</span> para contratar afuera y por desconocimiento.
+             </p>
+          </div>
+        </div>
+
+        <div class="hud-card border-cyber-neon/50 bg-cyber-neon/10 py-10 px-6">
+           <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-neon"></div>
+           <div class="max-w-3xl mx-auto text-center">
+              <div class="text-cyber-neon mb-4 flex justify-center"><i data-lucide="zap" style="width: 32px; height: 32px;"></i></div>
+              <h4 class="text-2xl font-black text-white mb-4 uppercase">La Oportunidad</h4>
+              <p class="text-base md:text-lg text-white/90 italic">
+                "Ustedes son el actor que puede cerrar esa brecha. No como desarrolladores de software, sino como <span class="text-cyber-neon font-bold">asesores técnicos</span> que configuran, optimizan, protegen y evalúan infraestructuras existentes. Eso es exactamente lo que esta materia les enseña a hacer."
+              </p>
+           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LABOR IMPACT: TABS -->
+    <section class="py-24 bg-white/[0.02] border-y border-white/5">
+      <div class="max-w-7xl mx-auto px-6">
+        <!-- SECTION HEADER -->
+        <div class="mb-16">
+          <div class="flex items-center gap-4 mb-2">
+            <i data-lucide="briefcase" class="text-cyber-cyan" style="width: 24px; height: 24px;"></i>
+            <h2 class="text-2xl md:text-3xl font-black text-cyber-cyan uppercase tracking-tighter">El impacto laboral del título</h2>
+          </div>
+          <div class="h-1 w-24 bg-cyber-cyan mb-4"></div>
+          <p class="text-white/50 font-mono text-xs uppercase tracking-widest">Professional capabilities / Operational specs</p>
+        </div>
+
+        <div class="hud-card p-6 mb-12 border-cyber-cyan/25 bg-[#050a14]">
+           <p class="text-center text-white/80 italic text-sm md:text-base">
+             "El Técnico en Informática brinda servicios de asistencia técnica y asesoramiento al usuario. Puede registrar, instalar, configurar, proteger datos, recuperar información, convertir formatos y complementar funcionalidades de sistemas."
+           </p>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-8">
+          <!-- Left side: Button triggers -->
+          <div class="lg:col-span-4 flex flex-col gap-2">
+             <button
+                onclick="switchTab(0)"
+                id="tab-btn-0"
+                class="tab-btn text-left p-4 flex items-center gap-4 transition-all duration-300 border border-cyber-cyan bg-cyber-cyan/10 translate-x-2"
+                style="clip-path: polygon(0 0, 95% 0, 100% 50%, 95% 100%, 0 100%);"
+             >
+                <div class="tab-btn-icon p-2 text-cyber-cyan">
+                   <i data-lucide="cpu" style="width: 20px; height: 20px;"></i>
+                </div>
+                <span class="tab-btn-text font-bold tracking-widest uppercase text-xs text-white">Hardware</span>
+             </button>
+
+             <button
+                onclick="switchTab(1)"
+                id="tab-btn-1"
+                class="tab-btn text-left p-4 flex items-center gap-4 transition-all duration-300 border border-white/5 bg-white/2"
+                style="clip-path: polygon(0 0, 95% 0, 100% 50%, 95% 100%, 0 100%);"
+             >
+                <div class="tab-btn-icon p-2 text-white/40">
+                   <i data-lucide="monitor" style="width: 20px; height: 20px;"></i>
+                </div>
+                <span class="tab-btn-text font-bold tracking-widest uppercase text-xs text-white/40">Software</span>
+             </button>
+
+             <button
+                onclick="switchTab(2)"
+                id="tab-btn-2"
+                class="tab-btn text-left p-4 flex items-center gap-4 transition-all duration-300 border border-white/5 bg-white/2"
+                style="clip-path: polygon(0 0, 95% 0, 100% 50%, 95% 100%, 0 100%);"
+             >
+                <div class="tab-btn-icon p-2 text-white/40">
+                   <i data-lucide="globe" style="width: 20px; height: 20px;"></i>
+                </div>
+                <span class="tab-btn-text font-bold tracking-widest uppercase text-xs text-white/40">Redes</span>
+             </button>
+
+             <button
+                onclick="switchTab(3)"
+                id="tab-btn-3"
+                class="tab-btn text-left p-4 flex items-center gap-4 transition-all duration-300 border border-white/5 bg-white/2"
+                style="clip-path: polygon(0 0, 95% 0, 100% 50%, 95% 100%, 0 100%);"
+             >
+                <div class="tab-btn-icon p-2 text-white/40">
+                   <i data-lucide="shield-check" style="width: 20px; height: 20px;"></i>
+                </div>
+                <span class="tab-btn-text font-bold tracking-widest uppercase text-xs text-white/40">Seguridad</span>
+             </button>
+
+             <button
+                onclick="switchTab(4)"
+                id="tab-btn-4"
+                class="tab-btn text-left p-4 flex items-center gap-4 transition-all duration-300 border border-white/5 bg-white/2"
+                style="clip-path: polygon(0 0, 95% 0, 100% 50%, 95% 100%, 0 100%);"
+             >
+                <div class="tab-btn-icon p-2 text-white/40">
+                   <i data-lucide="database" style="width: 20px; height: 20px;"></i>
+                </div>
+                <span class="tab-btn-text font-bold tracking-widest uppercase text-xs text-white/40">Datos</span>
+             </button>
+
+             <button
+                onclick="switchTab(5)"
+                id="tab-btn-5"
+                class="tab-btn text-left p-4 flex items-center gap-4 transition-all duration-300 border border-white/5 bg-white/2"
+                style="clip-path: polygon(0 0, 95% 0, 100% 50%, 95% 100%, 0 100%);"
+             >
+                <div class="tab-btn-icon p-2 text-white/40">
+                   <i data-lucide="briefcase" style="width: 20px; height: 20px;"></i>
+                </div>
+                <span class="tab-btn-text font-bold tracking-widest uppercase text-xs text-white/40">Asesoramiento</span>
+             </button>
+          </div>
+
+          <!-- Right side: Content view window -->
+          <div class="lg:col-span-8">
+             <div class="hud-card p-8 h-full min-h-[400px] flex flex-col justify-center">
+                <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-cyan"></div>
+                <div class="hud-corner top-0 right-0 border-t-2 border-r-2 border-cyber-cyan/30"></div>
+                <div class="hud-corner bottom-0 left-0 border-b-2 border-l-2 border-cyber-cyan/30"></div>
+                <div class="hud-corner bottom-0 right-0 border-b-2 border-r-2 border-cyber-cyan/30"></div>
+                
+                <div class="flex items-center gap-4 mb-8">
+                  <div class="w-12 h-12 bg-cyber-cyan/10 flex items-center justify-center text-cyber-cyan border border-cyber-cyan/20">
+                     <i id="active-tab-icon" data-lucide="cpu" style="width: 32px; height: 32px;"></i>
+                  </div>
+                  <h3 id="active-tab-title" class="text-3xl font-black text-cyber-cyan uppercase tracking-tighter">Hardware</h3>
+                </div>
+                
+                <ul id="active-tab-list" class="space-y-6">
+                  <!-- Dynamic content list goes here -->
+                </ul>
+             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ASESOR VS DESARROLLADOR -->
+    <section class="py-24 px-6">
+       <div class="max-w-7xl mx-auto">
+          <!-- SECTION HEADER -->
+          <div class="mb-16">
+            <div class="flex items-center gap-4 mb-2">
+              <i data-lucide="user-check" class="text-cyber-cyan" style="width: 24px; height: 24px;"></i>
+              <h2 class="text-2xl md:text-3xl font-black text-cyber-cyan uppercase tracking-tighter">El técnico asesor — no el desarrollador</h2>
+            </div>
+            <div class="h-1 w-24 bg-cyber-cyan mb-4"></div>
+            <p class="text-white/50 font-mono text-xs uppercase tracking-widest">Diferencial de perfil profesional / System.auth</p>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-12">
+             <div class="hud-card p-6 border-red-500/20 bg-red-500/[0.01]">
+                <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-red-500/30"></div>
+                <h4 class="text-xl font-bold text-red-500 mb-6 flex items-center gap-3 font-mono">
+                   <i data-lucide="x-circle" style="width: 20px; height: 20px;"></i> NO FORMA PARTE DE SU PERFIL
+                </h4>
+                <ul class="space-y-4 mb-8 text-sm md:text-base">
+                   <li class="flex gap-3 text-white/60">
+                     <i data-lucide="trending-down" class="flex-shrink-0 text-red-500/40 mt-1" style="width: 16px; height: 16px;"></i>
+                     <span>Desarrollar software desde cero</span>
+                   </li>
+                   <li class="flex gap-3 text-white/60">
+                     <i data-lucide="trending-down" class="flex-shrink-0 text-red-500/40 mt-1" style="width: 16px; height: 16px;"></i>
+                     <span>Diseñar arquitecturas de sistemas complejos</span>
+                   </li>
+                   <li class="flex gap-3 text-white/60">
+                     <i data-lucide="trending-down" class="flex-shrink-0 text-red-500/40 mt-1" style="width: 16px; height: 16px;"></i>
+                     <span>Programar aplicaciones empresariales</span>
+                   </li>
+                   <li class="flex gap-3 text-white/60">
+                     <i data-lucide="trending-down" class="flex-shrink-0 text-red-500/40 mt-1" style="width: 16px; height: 16px;"></i>
+                     <span>Gestionar proyectos de desarrollo de largo plazo</span>
+                   </li>
+                </ul>
+                <div class="p-4 bg-red-500/5 border border-red-500/10 rounded italic text-xs text-red-200/50 leading-relaxed font-mono">
+                  "El técnico no toma parte del proceso productivo ni del desarrollo de software. Se inserta como soporte al usuario de computadoras personales."
+                </div>
+             </div>
+
+             <div class="hud-card p-6 border-cyber-neon/20 bg-cyber-neon/[0.01]">
+                <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-neon/30"></div>
+                <h4 class="text-xl font-bold text-cyber-neon mb-6 flex items-center gap-3 font-mono">
+                   <i data-lucide="check-circle-2" style="width: 20px; height: 20px;"></i> SÍ FORMA PARTE DE SU PERFIL
+                </h4>
+                <ul class="space-y-4 mb-8 text-sm md:text-base">
+                   <li class="flex gap-3 text-white/60">
+                     <i data-lucide="zap" class="flex-shrink-0 text-cyber-neon/40 mt-1" style="width: 16px; height: 16px;"></i>
+                     <span>Brindar servicios de apoyo al usuario</span>
+                   </li>
+                   <li class="flex gap-3 text-white/60">
+                     <i data-lucide="zap" class="flex-shrink-0 text-cyber-neon/40 mt-1" style="width: 16px; height: 16px;"></i>
+                     <span>Resolver problemas puntuales de hardware y software</span>
+                   </li>
+                   <li class="flex gap-3 text-white/60">
+                     <i data-lucide="zap" class="flex-shrink-0 text-cyber-neon/40 mt-1" style="width: 16px; height: 16px;"></i>
+                     <span>Evaluar y recomendar soluciones tecnológicas</span>
+                   </li>
+                   <li class="flex gap-3 text-white/60">
+                     <i data-lucide="zap" class="flex-shrink-0 text-cyber-neon/40 mt-1" style="width: 16px; height: 16px;"></i>
+                     <span>Asesorar en compra y configuración de equipos</span>
+                   </li>
+                </ul>
+                <div class="p-4 bg-cyber-neon/5 border border-cyber-neon/10 rounded italic text-xs text-cyber-neon/50 leading-relaxed font-mono">
+                  "Realiza intervenciones más o menos puntuales para resolver los problemas que los usuarios experimentan en la utilización de sus computadoras."
+                </div>
+             </div>
+          </div>
+
+          <div class="mt-12 text-center py-6 border-y border-white/5">
+             <p class="text-cyber-cyan font-mono text-xs md:text-sm uppercase tracking-widest px-4">
+                Esta materia prepara para el segundo perfil. La metodología de evaluación es la herramienta central de ese rol.
+             </p>
+          </div>
+       </div>
+    </section>
+
+    <!-- WHERE TO WORK: SECTORS -->
+    <section class="py-24 px-6 bg-cyber-cyan/[0.02] border-y border-white/5">
+       <div class="max-w-7xl mx-auto">
+          <!-- SECTION HEADER -->
+          <div class="mb-16">
+            <div class="flex items-center gap-4 mb-2">
+              <i data-lucide="navigation" class="text-cyber-cyan" style="width: 24px; height: 24px;"></i>
+              <h2 class="text-2xl md:text-3xl font-black text-cyber-cyan uppercase tracking-tighter">¿Dónde van a trabajar?</h2>
+            </div>
+            <div class="h-1 w-24 bg-cyber-cyan mb-4"></div>
+            <p class="text-white/50 font-mono text-xs uppercase tracking-widest">Regional demand sectors / Placement.scan</p>
+          </div>
+
+          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            
+            <!-- COM -->
+            <div class="hud-card p-6 group hover:border-cyber-cyan transition-all duration-300">
+              <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-cyan/20 group-hover:border-cyber-cyan"></div>
+              <div class="flex justify-between items-start mb-6">
+                 <div class="p-3 bg-cyber-cyan/10 text-cyber-cyan group-hover:bg-cyber-cyan group-hover:text-black transition-colors rounded-sm">
+                    <i data-lucide="monitor" style="width: 24px; height: 24px;"></i>
+                 </div>
+                 <span class="font-mono text-cyber-cyan/40 text-[10px] font-bold">COM / SEC.01</span>
+              </div>
+              <h4 class="text-xl font-bold mb-3 text-white group-hover:text-cyber-cyan transition-colors uppercase font-mono">Comercios y PyMEs</h4>
+              <p class="text-sm text-white/50 leading-relaxed italic">Gestión de equipos, sistemas de facturación, soporte a usuarios. Alta demanda local.</p>
+            </div>
+
+            <!-- EDU -->
+            <div class="hud-card p-6 group hover:border-cyber-cyan transition-all duration-300">
+              <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-cyan/20 group-hover:border-cyber-cyan"></div>
+              <div class="flex justify-between items-start mb-6">
+                 <div class="p-3 bg-cyber-cyan/10 text-cyber-cyan group-hover:bg-cyber-cyan group-hover:text-black transition-colors rounded-sm">
+                    <i data-lucide="book-open" style="width: 24px; height: 24px;"></i>
+                 </div>
+                 <span class="font-mono text-cyber-cyan/40 text-[10px] font-bold">EDU / SEC.02</span>
+              </div>
+              <h4 class="text-xl font-bold mb-3 text-white group-hover:text-cyber-cyan transition-colors uppercase font-mono">Educación pública y privada</h4>
+              <p class="text-sm text-white/50 leading-relaxed italic">Administración de laboratorios, soporte a docentes, mantenimiento de infraestructura.</p>
+            </div>
+
+            <!-- EST -->
+            <div class="hud-card p-6 group hover:border-cyber-cyan transition-all duration-300">
+              <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-cyan/20 group-hover:border-cyber-cyan"></div>
+              <div class="flex justify-between items-start mb-6">
+                 <div class="p-3 bg-cyber-cyan/10 text-cyber-cyan group-hover:bg-cyber-cyan group-hover:text-black transition-colors rounded-sm">
+                    <i data-lucide="globe" style="width: 24px; height: 24px;"></i>
+                 </div>
+                 <span class="font-mono text-cyber-cyan/40 text-[10px] font-bold">EST / SEC.03</span>
+              </div>
+              <h4 class="text-xl font-bold mb-3 text-white group-hover:text-cyber-cyan transition-colors uppercase font-mono">Organismos públicos</h4>
+              <p class="text-sm text-white/50 leading-relaxed italic">Municipio, juzgados, AFIP, hospitales. Equipos propios con soporte permanente.</p>
+            </div>
+
+            <!-- AGR -->
+            <div class="hud-card p-6 group hover:border-cyber-cyan transition-all duration-300">
+              <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-cyan/20 group-hover:border-cyber-cyan"></div>
+              <div class="flex justify-between items-start mb-6">
+                 <div class="p-3 bg-cyber-cyan/10 text-cyber-cyan group-hover:bg-cyber-cyan group-hover:text-black transition-colors rounded-sm">
+                    <i data-lucide="cpu" style="width: 24px; height: 24px;"></i>
+                 </div>
+                 <span class="font-mono text-cyber-cyan/40 text-[10px] font-bold">AGR / SEC.04</span>
+              </div>
+              <h4 class="text-xl font-bold mb-3 text-white group-hover:text-cyber-cyan transition-colors uppercase font-mono">Agro y agroindustria</h4>
+              <p class="text-sm text-white/50 leading-relaxed italic">Automatización de procesos, soporte a sistemas de gestión de campo y producción.</p>
+            </div>
+
+            <!-- TEL -->
+            <div class="hud-card p-6 group hover:border-cyber-cyan transition-all duration-300">
+              <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-cyan/20 group-hover:border-cyber-cyan"></div>
+              <div class="flex justify-between items-start mb-6">
+                 <div class="p-3 bg-cyber-cyan/10 text-cyber-cyan group-hover:bg-cyber-cyan group-hover:text-black transition-colors rounded-sm">
+                    <i data-lucide="zap" style="width: 24px; height: 24px;"></i>
+                 </div>
+                 <span class="font-mono text-cyber-cyan/40 text-[10px] font-bold">TEL / SEC.05</span>
+              </div>
+              <h4 class="text-xl font-bold mb-3 text-white group-hover:text-cyber-cyan transition-colors uppercase font-mono">Servicios de Telecomunic.</h4>
+              <p class="text-sm text-white/50 leading-relaxed italic">ISPs locales, instalación de redes, soporte técnico de conectividad domiciliaria.</p>
+            </div>
+
+            <!-- IND -->
+            <div class="hud-card p-6 group hover:border-cyber-cyan transition-all duration-300">
+              <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-cyan/20 group-hover:border-cyber-cyan"></div>
+              <div class="flex justify-between items-start mb-6">
+                 <div class="p-3 bg-cyber-cyan/10 text-cyber-cyan group-hover:bg-cyber-cyan group-hover:text-black transition-colors rounded-sm">
+                    <i data-lucide="briefcase" style="width: 24px; height: 24px;"></i>
+                 </div>
+                 <span class="font-mono text-cyber-cyan/40 text-[10px] font-bold">IND / SEC.06</span>
+              </div>
+              <h4 class="text-xl font-bold mb-3 text-white group-hover:text-cyber-cyan transition-colors uppercase font-mono">Consultoría independiente</h4>
+              <p class="text-sm text-white/50 leading-relaxed italic">Freelance para múltiples clientes. El perfil que esta materia más desarrolla.</p>
+            </div>
+
+          </div>
+       </div>
+    </section>
+
+    <!-- VERSUS: OPINION VS EVALUATION -->
+    <section class="py-24 px-6 bg-cyber-black relative overflow-hidden">
+      <div class="max-w-5xl mx-auto">
+        <!-- SECTION HEADER -->
+        <div class="mb-16">
+          <div class="flex items-center gap-4 mb-2">
+            <i data-lucide="target" class="text-cyber-cyan" style="width: 24px; height: 24px;"></i>
+            <h2 class="text-2xl md:text-3xl font-black text-cyber-cyan uppercase tracking-tighter block">El diferencial que los separa del resto</h2>
+          </div>
+          <div class="h-1 w-24 bg-cyber-cyan mb-4"></div>
+          <p class="text-white/50 font-mono text-xs uppercase tracking-widest">Professional edge / Technical superiority</p>
+        </div>
+
+        <div class="hud-card p-0 overflow-hidden mb-12">
+           <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-cyan"></div>
+           <div class="bg-white/5 border-b border-white/10 p-4 font-mono text-xs flex items-center gap-2">
+              <i data-lucide="terminal" class="text-cyber-cyan animate-pulse" style="width: 14px; height: 14px;"></i>
+              <span class="text-cyber-cyan font-bold underline">CLIENTE.log:</span> "Necesito comprar 5 PCs nuevas para mi negocio. Tengo 3 presupuestos. ¿Cuál me conviene?"
+           </div>
+           
+           <div class="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/10">
+              <div class="p-10 group bg-red-500/[0.02]">
+                <div class="flex items-center gap-3 mb-6 text-red-500">
+                  <i data-lucide="trending-down" style="width: 24px; height: 24px;"></i>
+                  <h4 class="font-bold uppercase tracking-widest text-lg font-mono">El técnico que opina</h4>
+                </div>
+                <div class="bg-red-500/10 border border-red-500/20 p-6 rounded-sm text-white/90 italic mb-6 min-h-[160px] flex items-center text-sm md:text-base leading-relaxed">
+                  "Yo llevaría la marca X, siempre me anduvo bien. La Y es buena pero un poco cara para lo que es. La Z no la recomendaría mucho, la verdad."
+                </div>
+                <div class="space-y-2">
+                   <p class="text-xs font-mono text-red-500 uppercase font-black">Resultado:</p>
+                   <p class="text-sm text-white/50 leading-relaxed font-mono">El cliente no sabe por qué, no puede documentarlo, y si algo sale mal, no tiene nada que lo respalde.</p>
+                </div>
+              </div>
+
+              <div class="p-10 bg-cyber-neon/[0.02] group">
+                <div class="flex items-center gap-3 mb-6 text-cyber-neon">
+                  <i data-lucide="zap" style="width: 24px; height: 24px;"></i>
+                  <h4 class="font-bold uppercase tracking-widest text-lg font-mono">El técnico que evalúa</h4>
+                </div>
+                <div class="bg-cyber-neon/10 border border-cyber-neon/30 p-6 rounded-sm text-white/90 italic mb-6 min-h-[160px] flex items-center text-sm md:text-base leading-relaxed">
+                  "Definí 5 parámetros clave para su uso. Ponderé según sus prioridades. Los resultados son: A=8.4, B=7.9, C=8.7. Le recomiendo C. Si el precio es el factor más crítico, A es la segunda opción viable."
+                </div>
+                <div class="space-y-2">
+                   <p class="text-xs font-mono text-cyber-neon uppercase font-black">Resultado:</p>
+                   <p class="text-sm text-white/50 leading-relaxed font-mono">El cliente entiende, confía, puede mostrarlo a su socio, y el técnico tiene respaldo técnico y matemático profesional.</p>
+                </div>
+              </div>
+           </div>
+        </div>
+        
+        <div class="text-center">
+           <div class="btn-cyber px-8 py-4 text-base md:text-lg italic font-black">
+              Esta materia los convierte en el segundo tipo de técnico.
+           </div>
+           <p class="mt-6 text-white/40 text-xs font-mono uppercase tracking-widest leading-relaxed">Ese es el que consigue trabajo, retiene clientes y cobra mejor.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPECTATIONS: WHAT IS EXPECTED -->
+    <section class="py-24 px-6 border-t border-white/5">
+       <div class="max-w-7xl mx-auto">
+          <!-- SECTION HEADER -->
+          <div class="mb-16">
+            <div class="flex items-center gap-4 mb-2">
+              <i data-lucide="alert-triangle" class="text-cyber-neon" style="width: 24px; height: 24px;"></i>
+              <h2 class="text-2xl md:text-3xl font-black text-cyber-neon uppercase tracking-tighter">Lo que se espera de ustedes</h2>
+            </div>
+            <div class="h-1 w-24 bg-cyber-neon mb-4"></div>
+            <p class="text-white/50 font-mono text-xs uppercase tracking-widest">Professional standards / Attitude protocol</p>
+          </div>
+
+          <div class="hud-card p-6 border-white/10 bg-white/5 mb-12">
+             <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-white/30"></div>
+             <p class="text-center font-bold text-white/80 text-sm md:text-base uppercase tracking-wider">
+               "No se espera perfección / Se espera criterio, esfuerzo y actitud profesional"
+             </p>
+          </div>
+
+          <div class="space-y-4">
+             <!-- 01 -->
+             <div class="flex gap-4 md:gap-8 items-stretch group">
+               <div class="flex flex-col items-center">
+                  <div class="w-12 h-12 border border-cyber-cyan flex items-center justify-center text-cyber-cyan font-mono font-black group-hover:bg-cyber-cyan group-hover:text-black transition-colors">
+                     01
+                  </div>
+                  <div class="flex-1 w-[1px] bg-white/10 my-2"></div>
+               </div>
+               <div class="flex-1 pb-8">
+                  <h4 class="text-xl font-bold text-white mb-2 uppercase group-hover:text-cyber-cyan transition-colors font-mono">Pensar antes de opinar</h4>
+                  <p class="text-white/50 leading-relaxed max-w-4xl text-sm md:text-base">Antes de decir qué conviene, preguntar: ¿qué parámetros medí? ¿con qué criterio? Esa es la diferencia entre un técnico y un usuario con experiencia.</p>
+               </div>
+             </div>
+
+             <!-- 02 -->
+             <div class="flex gap-4 md:gap-8 items-stretch group">
+               <div class="flex flex-col items-center">
+                  <div class="w-12 h-12 border border-cyber-cyan flex items-center justify-center text-cyber-cyan font-mono font-black group-hover:bg-cyber-cyan group-hover:text-black transition-colors">
+                     02
+                  </div>
+                  <div class="flex-1 w-[1px] bg-white/10 my-2"></div>
+               </div>
+               <div class="flex-1 pb-8">
+                  <h4 class="text-xl font-bold text-white mb-2 uppercase group-hover:text-cyber-cyan transition-colors font-mono">Usar herramientas reales</h4>
+                  <p class="text-white/50 leading-relaxed max-w-4xl text-sm md:text-base">Materia en laboratorio. Benchmarks reales, auditoría real, matrices con datos de las PCs del taller. No es teoría: es práctica con consecuencias.</p>
+               </div>
+             </div>
+
+             <!-- 03 -->
+             <div class="flex gap-4 md:gap-8 items-stretch group">
+               <div class="flex flex-col items-center">
+                  <div class="w-12 h-12 border border-cyber-cyan flex items-center justify-center text-cyber-cyan font-mono font-black group-hover:bg-cyber-cyan group-hover:text-black transition-colors">
+                     03
+                  </div>
+                  <div class="flex-1 w-[1px] bg-white/10 my-2"></div>
+               </div>
+               <div class="flex-1 pb-8">
+                  <h4 class="text-xl font-bold text-white mb-2 uppercase group-hover:text-cyber-cyan transition-colors font-mono">Defender sus decisiones</h4>
+                  <p class="text-white/50 leading-relaxed max-w-4xl text-sm md:text-base">Cada recomendación tiene que poder sostenerse oralmente. Si no podés explicar por qué elegiste esa ponderación, la evaluación no está bien hecha.</p>
+               </div>
+             </div>
+
+             <!-- 04 -->
+             <div class="flex gap-4 md:gap-8 items-stretch group">
+               <div class="flex flex-col items-center">
+                  <div class="w-12 h-12 border border-cyber-cyan flex items-center justify-center text-cyber-cyan font-mono font-black group-hover:bg-cyber-cyan group-hover:text-black transition-colors">
+                     04
+                  </div>
+                  <div class="flex-1 w-[1px] bg-white/10 my-2"></div>
+               </div>
+               <div class="flex-1 pb-8">
+                  <h4 class="text-xl font-bold text-white mb-2 uppercase group-hover:text-cyber-cyan transition-colors font-mono">Integrar la seguridad siempre</h4>
+                  <p class="text-white/50 leading-relaxed max-w-4xl text-sm md:text-base">Security by Design es una actitud. En cada decisión técnica, la pregunta es: ¿esto es seguro? Si no lo es, hay que decirlo y proponer cómo mejorarlo.</p>
+               </div>
+             </div>
+
+             <!-- 05 -->
+             <div class="flex gap-4 md:gap-8 items-stretch group">
+               <div class="flex flex-col items-center">
+                  <div class="w-12 h-12 border border-cyber-cyan flex items-center justify-center text-cyber-cyan font-mono font-black group-hover:bg-cyber-cyan group-hover:text-black transition-colors">
+                     05
+                  </div>
+                  <div class="flex-1 w-[1px] bg-white/10 my-2"></div>
+               </div>
+               <div class="flex-1 pb-8">
+                  <h4 class="text-xl font-bold text-white mb-2 uppercase group-hover:text-cyber-cyan transition-colors font-mono">Entregar algo real</h4>
+                  <p class="text-white/50 leading-relaxed max-w-4xl text-sm md:text-base">Al final del año, una institución real recibe el manual que produjeron. Ese manual puede ser mostrado como portafolio en una entrevista de trabajo real. Ese nivel de seriedad se espera.</p>
+               </div>
+             </div>
+          </div>
+       </div>
+    </section>
+
+    <!-- ROADMAP: EVALUATION INSTRUMENTS -->
+    <section class="py-24 px-6 bg-cyber-pink/[0.02] border-y border-white/5">
+      <div class="max-w-7xl mx-auto">
+        <!-- SECTION HEADER -->
+        <div class="mb-16">
+          <div class="flex items-center gap-4 mb-2">
+            <i data-lucide="navigation" class="text-cyber-pink" style="width: 24px; height: 24px;"></i>
+            <h2 class="text-2xl md:text-3xl font-black text-cyber-pink uppercase tracking-tighter">¿Cómo se evalúa?</h2>
+          </div>
+          <div class="h-1 w-24 bg-cyber-pink mb-4"></div>
+          <p class="text-white/50 font-mono text-xs uppercase tracking-widest">Evaluation continuous & formative / Annual roadmap</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+           <!-- 01 -->
+           <div class="hud-card p-6 group hover:border-cyber-pink/50 transition-all">
+             <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-pink/20 group-hover:border-cyber-pink"></div>
+             <div class="flex justify-between items-start mb-6">
+                <span class="w-10 h-10 border border-cyber-pink/30 flex items-center justify-center text-cyber-pink font-mono font-bold">01</span>
+                <span class="text-[10px] font-mono text-cyber-pink/50 uppercase tracking-widest">Clases 1 → 6</span>
+             </div>
+             <h4 class="text-2xl font-black mb-4 text-white group-hover:text-cyber-pink transition-colors font-mono">Trabajos Prácticos</h4>
+             <p class="text-white/50 text-sm md:text-base leading-relaxed">Informes de avance por unidad: hardware, software, redes y auditoría. Se valora la precisión técnica y el uso correcto de la metodología.</p>
+           </div>
+
+           <!-- 02 -->
+           <div class="hud-card p-6 group hover:border-cyber-pink/50 transition-all">
+             <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-pink/20 group-hover:border-cyber-pink"></div>
+             <div class="flex justify-between items-start mb-6">
+                <span class="w-10 h-10 border border-cyber-pink/30 flex items-center justify-center text-cyber-pink font-mono font-bold">02</span>
+                <span class="text-[10px] font-mono text-cyber-pink/50 uppercase tracking-widest">Clases 2 → 6</span>
+             </div>
+             <h4 class="text-2xl font-black mb-4 text-white group-hover:text-cyber-pink transition-colors font-mono">Matriz de Evaluación</h4>
+             <p class="text-white/50 text-sm md:text-base leading-relaxed">Producto técnico. Habilidad para ponderar parámetros técnicos y económicos, integrando la seguridad como eje crítico. Coherencia y justificación.</p>
+           </div>
+
+           <!-- 03 -->
+           <div class="hud-card p-6 group hover:border-cyber-pink/50 transition-all">
+             <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-pink/20 group-hover:border-cyber-pink"></div>
+             <div class="flex justify-between items-start mb-6">
+                <span class="w-10 h-10 border border-cyber-pink/30 flex items-center justify-center text-cyber-pink font-mono font-bold">03</span>
+                <span class="text-[10px] font-mono text-cyber-pink/50 uppercase tracking-widest">Cierre de cada eje</span>
+             </div>
+             <h4 class="text-2xl font-black mb-4 text-white group-hover:text-cyber-pink transition-colors font-mono">Defensa Oral Técnica</h4>
+             <p class="text-white/50 text-sm md:text-base leading-relaxed">Argumentación ante escenario real. Presentación de criterios de selección y ponderación. Vocabulario específico y manejo de la incertidumbre.</p>
+           </div>
+
+           <!-- 04 -->
+           <div class="hud-card p-6 group hover:border-cyber-pink/50 transition-all">
+             <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-pink/20 group-hover:border-cyber-pink"></div>
+             <div class="flex justify-between items-start mb-6">
+                <span class="w-10 h-10 border border-cyber-pink/30 flex items-center justify-center text-cyber-pink font-mono font-bold">04</span>
+                <span class="text-[10px] font-mono text-cyber-pink/50 uppercase tracking-widest">Clase 7 — Proyecto Final</span>
+             </div>
+             <h4 class="text-2xl font-black mb-4 text-white group-hover:text-cyber-pink transition-colors font-mono">Manual de Buenas Prácticas</h4>
+             <p class="text-white/50 text-sm md:text-base leading-relaxed">Producto integrador. Construcción modular del Manual de Evaluación Segura de Sistemas, que incluye normas de seguridad y controles de auditoría.</p>
+           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALIFICATION CRITERIA -->
+    <section class="py-24 px-6 border-b border-white/5">
+       <div class="max-w-7xl mx-auto">
+          <!-- SECTION HEADER -->
+          <div class="mb-16">
+            <div class="flex items-center gap-4 mb-2">
+              <i data-lucide="award" class="text-cyber-neon" style="width: 24px; height: 24px;"></i>
+              <h2 class="text-2xl md:text-3xl font-black text-cyber-neon uppercase tracking-tighter">Criterios de calificación</h2>
+            </div>
+            <div class="h-1 w-24 bg-cyber-neon mb-4"></div>
+            <p class="text-white/50 font-mono text-xs uppercase tracking-widest">What we value / Skills registration</p>
+          </div>
+
+          <div class="hud-card p-6 border-cyber-neon/40 bg-cyber-neon/5 mb-12">
+             <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-neon"></div>
+             <p class="text-center font-mono text-xs md:text-sm text-cyber-neon/80 uppercase tracking-widest leading-relaxed">
+               "La calificación no es una nota sobre lo que memorizaron, es un registro de las capacidades profesionales que construyeron. El proceso importa tanto como el resultado."
+             </p>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-4">
+             
+             <!-- 1 -->
+             <div class="hud-card p-6 flex gap-6 items-start hover:bg-white/5 transition-colors border-white/10">
+                <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-white/10"></div>
+                <div class="w-1 bg-cyber-neon/30 h-full self-stretch flex-shrink-0"></div>
+                <div>
+                  <h5 class="text-cyber-neon font-black text-sm mb-3 uppercase tracking-widest font-mono">PRECISIÓN TÉCNICA</h5>
+                  <p class="text-xs text-white/50 leading-relaxed font-mono">Matrices con parámetros medibles, homogeneización correcta y ponderaciones que sumen exactamente el 100%. Informes de auditoría con hallazgos reales sustentados con evidencia.</p>
+                </div>
+             </div>
+
+             <!-- 2 -->
+             <div class="hud-card p-6 flex gap-6 items-start hover:bg-white/5 transition-colors border-white/10">
+                <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-white/10"></div>
+                <div class="w-1 bg-cyber-neon/30 h-full self-stretch flex-shrink-0"></div>
+                <div>
+                  <h5 class="text-cyber-neon font-black text-sm mb-3 uppercase tracking-widest font-mono">VOCABULARIO ESPECÍFICO</h5>
+                  <p class="text-xs text-white/50 leading-relaxed font-mono">Uso correcto de la terminología de la E.T.P. (Educación Técnico Profesional): parámetros, homogeneización, throughput, tríada CIA, benchmarking, vectores de ataque, factibilidad técnica, transportabilidad.</p>
+                </div>
+             </div>
+
+             <!-- 3 -->
+             <div class="hud-card p-6 flex gap-6 items-start hover:bg-white/5 transition-colors border-white/10">
+                <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-white/10"></div>
+                <div class="w-1 bg-cyber-neon/30 h-full self-stretch flex-shrink-0"></div>
+                <div>
+                  <h5 class="text-cyber-neon font-black text-sm mb-3 uppercase tracking-widest font-mono">JUSTIFICACIÓN DE DECISIONES</h5>
+                  <p class="text-xs text-white/50 leading-relaxed font-mono">Cada nivel de ponderación y cada recomendación debe poder argumentarse sólidamente. El proceso entero debe ser completamente trazable y defendible oralmente.</p>
+                </div>
+             </div>
+
+             <!-- 4 -->
+             <div class="hud-card p-6 flex gap-6 items-start hover:bg-white/5 transition-colors border-white/10">
+                <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-white/10"></div>
+                <div class="w-1 bg-cyber-neon/30 h-full self-stretch flex-shrink-0"></div>
+                <div>
+                  <h5 class="text-cyber-neon font-black text-sm mb-3 uppercase tracking-widest font-mono font-black">CUMPLIMIENTO DE PLAZOS</h5>
+                  <p class="text-xs text-white/50 leading-relaxed font-mono">Las entregas parciales de cada unidad alimentan de forma incremental el Manual final. Un TP no entregado a tiempo equivale a una sección vacía en el manual. Se valora altamente la responsabilidad profesional.</p>
+                </div>
+             </div>
+
+             <!-- 5 -->
+             <div class="hud-card p-6 flex gap-6 items-start hover:bg-white/5 transition-colors border-white/10 lg:span-2">
+                <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-white/10"></div>
+                <div class="w-1 bg-cyber-neon/30 h-full self-stretch flex-shrink-0"></div>
+                <div>
+                  <h5 class="text-cyber-neon font-black text-sm mb-3 uppercase tracking-widest font-mono">RESOLUCIÓN SISTÉMICA</h5>
+                  <p class="text-xs text-white/50 leading-relaxed font-mono">Demostrar una capacidad integrada de ver el sistema como un todo, entrelazando armónicamente hardware, software, redes y seguridad en una solución coherente.</p>
+                </div>
+             </div>
+
+          </div>
+       </div>
+    </section>
+
+    <!-- RECOVERY & ACCREDITATION -->
+    <section class="py-24 px-6 bg-white/[0.02]">
+       <div class="max-w-4xl mx-auto">
+          <!-- SECTION HEADER -->
+          <div class="mb-16">
+            <div class="flex items-center gap-4 mb-2">
+              <i data-lucide="rotate-ccw" class="text-cyber-cyan" style="width: 24px; height: 24px;"></i>
+              <h2 class="text-2xl md:text-3xl font-black text-cyber-cyan uppercase tracking-tighter">Recuperación y acreditación</h2>
+            </div>
+            <div class="h-1 w-24 bg-cyber-cyan mb-4"></div>
+            <p class="text-white/50 font-mono text-xs uppercase tracking-widest">Trayectoria escolar / Continuity protocol</p>
+          </div>
+
+          <div class="hud-card p-10 border-white/20">
+             <div class="hud-corner top-0 left-0 border-t-2 border-l-2 border-cyber-cyan"></div>
+             <div class="mb-10 text-center">
+                <span class="px-6 py-2 bg-[#050a14] border border-cyber-cyan text-cyber-cyan font-bold uppercase tracking-[0.3em] text-sm md:text-lg">
+                   RECUPERACIÓN
+                </span>
+             </div>
+
+             <div class="space-y-12">
+                <!-- 1 -->
+                <div class="relative pl-8 border-l border-cyber-cyan/30">
+                   <div class="absolute top-0 -left-1.5 w-3 h-3 bg-cyber-cyan rounded-full"></div>
+                   <h4 class="text-lg md:text-xl font-bold text-white mb-3 uppercase tracking-tighter font-mono">Re-entrega de informes técnicos</h4>
+                   <p class="text-white/60 text-sm md:text-base leading-relaxed italic font-sans">Los trabajos prácticos que no hayan alcanzado los criterios mínimos establecidos se vuelven a entregar con correcciones exhaustivas. La versión corregida no debe ser idéntica a la anterior: debe evidenciar una comprensión profunda del error original.</p>
+                </div>
+
+                <!-- 2 -->
+                <div class="relative pl-8 border-l border-cyber-cyan/30">
+                   <div class="absolute top-0 -left-1.5 w-3 h-3 bg-cyber-cyan rounded-full"></div>
+                   <h4 class="text-lg md:text-xl font-bold text-white mb-3 uppercase tracking-tighter font-mono">Defensa de casos prácticos pendientes</h4>
+                   <p class="text-white/60 text-sm md:text-base leading-relaxed italic font-sans">Si la instancia original de defensa oral no resultó satisfactoria, el alumno dispondrá de una instancia adicional de coloquio con un caso técnico distinto pero basado en la misma metodología, para asegurar la adquisición de capacidades operativas mínimas.</p>
+                </div>
+
+                <!-- 3 -->
+                <div class="relative pl-8 border-l border-cyber-cyan/30">
+                   <div class="absolute top-0 -left-1.5 w-3 h-3 bg-cyber-cyan rounded-full"></div>
+                   <h4 class="text-lg md:text-xl font-bold text-white mb-3 uppercase tracking-tighter font-mono">Manual con sección faltante</h4>
+                   <p class="text-white/60 text-sm md:text-base leading-relaxed italic font-sans">En caso de que el Manual final se presente con secciones incompletas u omitidas, el alumno deberá completarlas de forma pormenorizada en las fechas asignadas de recuperación para su correcta integración. Las secciones adicionales se integran coherentemente con el resto del manual, nunca de forma de anexo aislado.</p>
+                </div>
+             </div>
+
+             <div class="mt-12 pt-8 border-t border-white/5 text-center">
+                <p class="text-[10px] font-mono text-white/30 uppercase tracking-wide leading-relaxed">
+                   Todo el proceso de evaluación y trayectoria escolar se asienta rigurosamente en la Libreta de Trayectoria Escolar (R.E.N.)
+                </p>
+             </div>
+          </div>
+       </div>
+    </section>
+  </main>
+
+  <!-- INSTITUTIONAL FOOTER -->
+  <footer class="py-20 border-t border-white/15 px-6 bg-[#050a14]/90 relative z-30">
+    <div class="max-w-7xl mx-auto grid md:grid-cols-3 gap-12 items-start opacity-70 hover:opacity-100 transition-opacity">
+      <div>
+        <h4 class="text-cyber-cyan font-black mb-4 uppercase tracking-widest text-sm font-mono">Evaluación de Proyectos v2.0</h4>
+        <p class="text-[10px] font-mono text-white/40 leading-relaxed uppercase">
+          E.E.S.T N°1 "Otto Krause" · 9 de Julio, Bs. As. <br/>
+          Tecnicatura en Informática Personal y Profesional <br/>
+          7° Año · Formación Técnica Específica
+        </p>
+      </div>
+      
+      <div class="flex flex-col items-center md:items-start text-center md:text-left">
+         <div class="flex items-center gap-4 mb-4">
+            <div class="w-10 h-10 border border-white/20 flex items-center justify-center text-[10px] font-mono rounded-full italic text-white/60">DGCyE</div>
+            <div class="w-[1px] h-8 bg-white/10"></div>
+            <div class="text-[10px] font-mono text-white/30 uppercase leading-tight">Región 15 <br/> Buenos Aires</div>
+         </div>
+         <p class="text-[9px] font-mono text-white/20 uppercase tracking-widest leading-relaxed">
+           Dirección General de Cultura y Educación
+         </p>
+      </div>
+
+      <div class="text-center md:text-right">
+        <p class="text-[10px] font-mono text-white/20 tracking-tighter mb-4">
+          // DESIGNED_FOR_FUTURE_PROFESSIONALS <br/>
+          // ENCRYPTED_PROTOCOL_LOADED
+        </p>
+        <div class="inline-block px-3 py-1 border border-white/10 text-[9px] font-mono opacity-40 text-white">
+          &copy; 2026 - PROF. GERÓNIMO C.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // System Clock Init
+    function updateClock() {
+      const systemClock = document.getElementById('system-clock');
+      if (systemClock) {
+        systemClock.textContent = new Date().toLocaleTimeString();
+      }
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Tab Data
+    const laborImpact = [
+      {
+        name: 'Hardware',
+        icon: 'cpu',
+        items: [
+          'Instalar, reemplazar y configurar componentes físicos de todo tipo.',
+          'Diagnosticar fallas con exactitud y rapidez.',
+          'Optimizar el rendimiento de equipamiento de cómputo preexistente.'
+        ]
+      },
+      {
+        name: 'Software',
+        icon: 'monitor',
+        items: [
+          'Instalar, configurar y mantener actualizados los sistemas operativos y la gama de aplicaciones base.',
+          'Resolver incompatibilidades críticas o fallas lógicas de ejecución.',
+          'Evaluar concienzudamente alternativas de software licenciado y código libre.'
+        ]
+      },
+      {
+        name: 'Redes',
+        icon: 'globe',
+        items: [
+          'Configurar y diagnosticar la intercomunicación fluida y segura entre equipos de red local.',
+          'Gestionar equipamiento técnico básico: Switches (conmutadores), Routers (enrutadores) y Access Points WiFi (puntos de acceso inalámbrico).'
+        ]
+      },
+      {
+         name: 'Seguridad',
+         icon: 'shield-check',
+         items: [
+           'Proteger la confidencialidad, integridad y disponibilidad de los activos y datos digitales sensibles.',
+           'Implementar estrictos controles de accesos lógicos y físicos.',
+           'Detectar proactivamente vulnerabilidades críticas del sistema y proponer esquemas prácticos de mitigación.'
+         ]
+      },
+      {
+         name: 'Datos',
+         icon: 'database',
+         items: [
+           'Recuperar con éxito estructuras de datos dañadas, corruptas o accidentalmente no accesibles.',
+           'Convertir y migrar eficientemente formatos de datos propietarios y estándares.',
+           'Implementar, probar y auditar robustas estrategias y rutinas estables de respaldo y backup.'
+         ]
+      },
+      {
+         name: 'Asesoramiento',
+         icon: 'briefcase',
+         items: [
+           'Guiar paso a paso al cliente final en la elección asertiva y justificada de tecnología aplicada.',
+           'Presentar recomendaciones técnicas profesionales y comerciales completamente objetivas mediante el uso estructurado de matrices comparativas de selección.'
+         ]
+      }
+    ];
+
+    // Simple Tab Switching Engine
+    function switchTab(index) {
+      const activeData = laborImpact[index];
+      
+      // Update Buttons Styling
+      const btns = document.querySelectorAll('.tab-btn');
+      btns.forEach((btn, i) => {
+        const iconDiv = btn.querySelector('.tab-btn-icon');
+        const textSpan = btn.querySelector('.tab-btn-text');
+        
+        if (i === index) {
+          btn.className = "tab-btn text-left p-4 flex items-center gap-4 transition-all duration-300 border border-cyber-cyan bg-cyber-cyan/10 translate-x-2";
+          iconDiv.className = "tab-btn-icon p-2 text-cyber-cyan";
+          textSpan.className = "tab-btn-text font-bold tracking-widest uppercase text-xs text-white";
+        } else {
+          btn.className = "tab-btn text-left p-4 flex items-center gap-4 transition-all duration-300 border border-white/5 bg-white/2";
+          iconDiv.className = "tab-btn-icon p-2 text-white/40";
+          textSpan.className = "tab-btn-text font-bold tracking-widest uppercase text-xs text-white/40";
+        }
+      });
+      
+      // Update Detail Frame
+      document.getElementById('active-tab-title').textContent = activeData.name;
+      document.getElementById('active-tab-icon').setAttribute('data-lucide', activeData.icon);
+      
+      const listContainer = document.getElementById('active-tab-list');
+      listContainer.innerHTML = '';
+      
+      activeData.items.forEach(item => {
+        const li = document.createElement('li');
+        li.className = "flex gap-4 items-start group";
+        li.innerHTML = `
+          <div class="mt-1 p-1 bg-cyber-neon/20 text-cyber-neon group-hover:scale-110 transition-transform">
+            <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+          </div>
+          <p class="text-lg text-white/80 leading-relaxed font-light">${item}</p>
+        `;
+        listContainer.appendChild(li);
+      });
+      
+      // Refresh Lucide Icons inside the refreshed DOM elements
+      lucide.createIcons();
+    }
+
+    // Initialize Lucide Icons & Initial Tab State
+    lucide.createIcons();
+    switchTab(0);
+  </script>
+</body>
+</html>
